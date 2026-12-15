@@ -1,5 +1,5 @@
-FROM jrottenberg/ffmpeg:6.1-alpine
-RUN apk add --no-cache python3 py3-pip \
+FROM alpine:3.20
+RUN apk add --no-cache ffmpeg python3 py3-pip wget \
     && pip3 install --no-cache-dir --break-system-packages yt-dlp
 COPY start.sh /start.sh
 RUN chmod +x /start.sh
