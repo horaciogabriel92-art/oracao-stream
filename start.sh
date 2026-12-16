@@ -2,11 +2,19 @@
 # Stream 24/7 + cron de publicacion (cada 15 min) en el mismo contenedor.
 EXPECTED=198206640
 
-# scheduler: publica contenido en Meta cada 15 min (el VPS es el servidor)
+# scheduler: publica Meta cada 15 min, responde comentarios cada 30 min y programa YT cada 4h
 if [ -n "$JOB_SECRET" ]; then
   (
+    tick=0
     while true; do
       curl -s -X POST -H "Authorization: Bearer $JOB_SECRET" "https://ouvir.minhaoracaodamanha.com/api/jobs/publicar" || true
+      if [ $((tick % 2)) -eq 0 ]; then
+        curl -s -X POST -H "Authorization: Bearer $JOB_SECRET" "https://ouvir.minhaoracaodamanha.com/api/jobs/responder-comentarios" || true
+      fi
+      if [ $((tick % 16)) -eq 0 ]; then
+        curl -s -X POST -H "Authorization: Bearer $JOB_SECRET" "https://ouvir.minhaoracaodamanha.com/api/jobs/youtube" || true
+      fi
+      tick=$((tick + 1))
       sleep 900
     done
   ) &
