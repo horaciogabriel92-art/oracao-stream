@@ -1,6 +1,17 @@
 #!/bin/sh
-# Stream 24/7: descarga resumible con wget (presente en la imagen) + reconexion.
+# Stream 24/7 + cron de publicacion (cada 15 min) en el mismo contenedor.
 EXPECTED=198206640
+
+# scheduler: publica contenido en Meta cada 15 min (el VPS es el servidor)
+if [ -n "$JOB_SECRET" ]; then
+  (
+    while true; do
+      curl -s -X POST -H "Authorization: Bearer $JOB_SECRET" "https://ouvir.minhaoracaodamanha.com/api/jobs/publicar" || true
+      sleep 900
+    done
+  ) &
+fi
+
 i=1
 while [ $i -le 10 ]; do
   echo "[stream] wget intento $i..."
